@@ -1,31 +1,35 @@
-ncdisp('example.nc') %para conocer estructura de datos
-%%
-file = 'C:\Users\Usuario\Documents\MATLAB\OceanografiaFisica\datos\cmems_mod_glo_phy-cur_anfc_0.083deg_P1D-m_uo-vo_90.88W-68.48W_19.91S-2.01S_0.49-5727.92m_2026-11-15-2026-12-01_ed29ba289b3ff04dba75f8579f77bf74.nc ';
+%TOTAL CURRENTS 
+%SOURCE=NEMO (NUMERICAL MODELLING OUTPUTS)
+%FIELD=PHYSICAL OCEANOGRAPHY
+%AUTHOR=ALVARO MANRIQUE
 %%
 clc
 clear
+%% 0. Uploading the file NETCDF4
+file = 'C:\Users\Usuario\Documents\MATLAB\OceanografiaFisica\datos\cmems_mod_glo_phy-cur_anfc_0.083deg_P1D-m_uo-vo_90.88W-68.48W_19.91S-2.01S_0.49-5727.92m_2026-11-15-2026-12-01_ed29ba289b3ff04dba75f8579f77bf74.nc ';
 %%
-
-% 1. Leer coordenadas y tiempo (ajusta los nombres según lo visto en ncdisp)
+ncdisp('example.nc') %This function allow you to inspect and know the names and dimension of the NETCDF4 variable you have uploaded.
+%%
+% 1. Read coordinates and time (adjust the names of the variables according to ncdisp)
 lon = ncread(file, 'longitude');
 lat = ncread(file, 'latitude');
 tiempo = ncread(file, 'time');
-%% viene de geo
-%Para trabajar con el promedio
-% 2. Leer toda la serie temporal de U y V: [N_lon, N_lat, N_time]
+%% 1.1 If you want to work with the average of a variable (Currents)
+%Mean of the variable
+% 2. Read the full temporal series of U y V: [N_lon, N_lat, N_time]
 u_all = ncread(file, 'uo');
 v_all = ncread(file, 'vo');
 
-% Promedio en el tiempo (3.ª dimensión) ignorando NaN -> [N_lon, N_lat]
+% Mean in time (3.ª dimension) ignoring NaN -> [N_lon, N_lat]
 u = mean(u_all, 3, 'omitnan');
 v = mean(v_all, 3, 'omitnan');
-clear u_all v_all; % libera memoria si el archivo es grande
+clear u_all v_all; % free up memory if the file size is too big
 
-% Leer capa superficial (índice 3 = 1) para todos los tiempos (índice 4 = Inf)
+% Read surface layer (índice 3 = 1) for all the times (índice 4 = Inf)
 u_sup = squeeze(ncread(file, 'uo', [1 1 1 1], [Inf Inf 1 Inf])); % [N_lon, N_lat, N_time]
 v_sup = squeeze(ncread(file, 'vo', [1 1 1 1], [Inf Inf 1 Inf]));
 
-% Promedio en el tiempo (3.ª dimensión)
+% Average in time (3.ª dimensión)
 u = mean(u_sup, 3, 'omitnan'); % queda 2D: [N_lon, N_lat]
 v = mean(v_sup, 3, 'omitnan');
 clear u_sup v_sup;
